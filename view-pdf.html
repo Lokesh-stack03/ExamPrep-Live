@@ -147,7 +147,7 @@
       const found = local.find(p => p.file === fileName);
       if (found && found.dataUrl) return found.dataUrl;
     } catch {}
-    return '/pdfs/' + encodeURIComponent(fileName);
+    return 'pdfs/' + encodeURIComponent(fileName);
   }
 
   async function extractText(src) {

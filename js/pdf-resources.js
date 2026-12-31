@@ -35,9 +35,22 @@ document.querySelectorAll('#current-affairs .tab').forEach(b => b.addEventListen
 fetch('/api/pdfs')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(list => { pdfs = list; renderPdfs(); })
-  .catch(() => {
+  .catch(async () => {
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem('exampath_pdfs') || '[]'); } catch {}
     try {
-      pdfs = JSON.parse(localStorage.getItem('exampath_pdfs') || '[]');
-    } catch { pdfs = []; }
+      const gh = await fetch('https://api.github.com/repos/Lokesh-stack03/ExamPrep-Live/contents/pdfs');
+      if (gh.ok) {
+        const items = await gh.json();
+        const remote = (Array.isArray(items) ? items : [])
+          .filter(x => x.name && x.name.toLowerCase().endsWith('.pdf'))
+          .map(x => ({ file: x.name, size: x.size || 0, url: `pdfs/${encodeURIComponent(x.name)}` }));
+        const seen = new Set(local.map(p => p.file));
+        pdfs = [...local, ...remote.filter(r => !seen.has(r.file))];
+        renderPdfs();
+        return;
+      }
+    } catch {}
+    pdfs = local;
     renderPdfs();
   });
