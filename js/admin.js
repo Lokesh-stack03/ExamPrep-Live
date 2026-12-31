@@ -1,6 +1,6 @@
 // Admin page: sends PDFs to /api/pdfs if available, or falls back to localStorage on static hosting (GitHub Pages).
 const PART_BYTES = 4 * 1024 * 1024, MAX_BYTES = 19 * 1024 * 1024;
-const LOCAL_SECRET_KEY = 'exampath2026';
+const LOCAL_SECRET_KEY = 'f374676f6bfed339317fe25c3dc0792bb009b8d5';
 const keyInput = document.querySelector('#key'),
       subjectInput = document.querySelector('#subject'),
       fileInput = document.querySelector('#file'),
