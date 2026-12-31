@@ -204,8 +204,25 @@
     throw new Error('No translation returned');
   }
 
+  function normalizeForTranslation(text) {
+    const rawLines = text.split('\n');
+    const merged = [];
+    const isBlockStart = t => /^(---\s*Page|QUESTION|Q\s*\d+|Correct\s*answer|Answer|Relevant\s*information|Source|Note|[A-D][\.\)\s]|[0-9]+[\.\)])/i.test(t);
+    for (const raw of rawLines) {
+      const t = raw.trim();
+      if (!t) continue;
+      if (merged.length === 0 || isBlockStart(t) || /[\?\:\.\!]$/.test(merged[merged.length - 1])) {
+        merged.push(t);
+      } else {
+        merged[merged.length - 1] += ' ' + t;
+      }
+    }
+    return merged.join('\n');
+  }
+
   async function translateToTelugu(text) {
-    const lines = text.split('\n');
+    const cleanText = normalizeForTranslation(text);
+    const lines = cleanText.split('\n');
     const chunks = [];
     let current = '';
     for (const line of lines) {
