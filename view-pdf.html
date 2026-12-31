@@ -261,6 +261,9 @@
       if (/^(QUESTION\s*\d*|Q\s*\d+[\.\):]|ప్రశ్న\s*\d*)/i.test(t) || t.endsWith('?')) {
         return `<div class="hl-q">${escHtml(line)}</div>`;
       }
+      if (/^(\d+[\.\)]|[•\-\*])\s+/.test(t)) {
+        return `<div class="hl-point">${escHtml(line)}</div>`;
+      }
       return `<div>${escHtml(line)}</div>`;
     }).join('');
   }
