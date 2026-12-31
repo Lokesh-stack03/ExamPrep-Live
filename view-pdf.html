@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://translate.googleapis.com https://api.mymemory.translated.net https://cdnjs.cloudflare.com; frame-src 'self' data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com;">
-<title>View PDF &amp; Telugu Translation — ExamPath</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://cdnjs.cloudflare.com; frame-src 'self' data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com;">
+<title>View PDF — ExamPath</title>
 <link rel="stylesheet" href="css/style.css">
 <style>
   .viewer-bar {
@@ -17,81 +17,30 @@
     gap: 12px;
     margin-bottom: 16px;
   }
-  .viewer-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
-  .btn-translate {
-    background: #1d4ed8;
-    color: #fff;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 14px;
-  }
-  .btn-translate:hover { background: #1e40af; }
-  .btn-translate:disabled { opacity: 0.6; cursor: wait; }
-  .viewer-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  @media (min-width: 900px) {
-    .viewer-grid { grid-template-columns: 1fr 1fr; }
-  }
-  .pdf-frame {
+  .pdf-canvas-box {
     width: 100%;
-    height: 620px;
+    min-height: 520px;
+    max-height: 82vh;
     border: 1px solid var(--line, #e2e8f0);
     border-radius: 12px;
-    background: #f8fafc;
-  }
-  .text-panel {
-    border: 1px solid var(--line, #e2e8f0);
-    border-radius: 12px;
-    padding: 18px;
-    background: #ffffff;
-    color: #0f172a;
-    height: 620px;
+    background: #f1f5f9;
     overflow-y: auto;
-    line-height: 1.7;
-    font-size: 15px;
-    white-space: pre-wrap;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
   }
-  .hl-q {
-    background: #eff6ff;
-    border-left: 4px solid #2563eb;
-    color: #1e3a8a !important;
-    font-weight: 700;
-    padding: 6px 10px;
-    margin: 8px 0 4px;
+  .pdf-canvas-box canvas {
+    max-width: 100%;
+    height: auto !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     border-radius: 4px;
-  }
-  .hl-a {
-    background: #ecfdf5;
-    border-left: 4px solid #10b981;
-    color: #065f46 !important;
-    font-weight: 700;
-    padding: 6px 10px;
-    margin: 4px 0 8px;
-    border-radius: 4px;
-  }
-  .hl-page {
-    color: #64748b !important;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    border-bottom: 1px solid #e2e8f0;
-    padding-bottom: 4px;
-    margin: 12px 0 6px;
+    background: #fff;
   }
   .status-note {
     font-size: 13px;
-    color: #475569;
+    color: #94a3b8;
     margin-bottom: 10px;
   }
 </style>
@@ -103,24 +52,13 @@
       <a href="index.html#current-affairs" style="text-decoration:none;font-weight:600;font-size:14px;">← Back to PDFs</a>
       <h2 id="pdfTitle" style="margin:6px 0 0;">Loading PDF…</h2>
     </div>
-    <div class="viewer-actions">
-      <button id="translateBtn" class="btn-translate" type="button">🌐 Translate to Telugu (తెలుగు)</button>
+    <div>
       <a id="downloadLink" class="tab" href="#" download style="text-decoration:none;">Download PDF ↓</a>
     </div>
   </div>
 
-  <div id="statusNote" class="status-note">Extracting PDF text…</div>
-
-  <div class="viewer-grid">
-    <div>
-      <h3 style="margin:0 0 8px;font-size:15px;">PDF Preview</h3>
-      <div id="pdfCanvasBox" class="pdf-canvas-box">Loading PDF preview…</div>
-    </div>
-    <div>
-      <h3 id="textHeading" style="margin:0 0 8px;font-size:15px;">PDF Matter (English)</h3>
-      <div id="textPanel" class="text-panel">Loading content…</div>
-    </div>
-  </div>
+  <div id="statusNote" class="status-note">Loading PDF…</div>
+  <div id="pdfCanvasBox" class="pdf-canvas-box">Loading PDF preview…</div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -128,16 +66,9 @@
   const params = new URLSearchParams(location.search);
   const fileName = params.get('file') || '';
   const titleEl = document.getElementById('pdfTitle');
-  const frameEl = document.getElementById('pdfFrame');
   const downloadEl = document.getElementById('downloadLink');
-  const textPanel = document.getElementById('textPanel');
-  const textHeading = document.getElementById('textHeading');
   const statusNote = document.getElementById('statusNote');
-  const translateBtn = document.getElementById('translateBtn');
-
-  let englishText = '';
-  let teluguText = '';
-  let isTelugu = false;
+  const pdfCanvasBox = document.getElementById('pdfCanvasBox');
 
   const cleanTitle = f => f.replace(/^(CA|GK|GEO|SCI|MATH|SSC|RRB)_/i, '').replace(/\.pdf$/i, '').replace(/_/g, ' ');
 
@@ -150,185 +81,39 @@
     return 'pdfs/' + encodeURIComponent(fileName);
   }
 
-  async function extractText(src) {
+  async function renderPdf(src) {
     if (!window.pdfjsLib) {
-      statusNote.textContent = 'PDF text extractor could not load.';
-      textPanel.textContent = 'Unable to extract text.';
+      pdfCanvasBox.innerHTML = `<iframe src="${src}" style="width:100%;height:75vh;border:0;" title="PDF Preview"></iframe>`;
+      statusNote.textContent = 'Showing PDF preview.';
       return;
     }
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     try {
       const pdf = await pdfjsLib.getDocument(src).promise;
-      let full = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        let pageText = '';
-        let lastY = null;
-        for (const item of content.items) {
-          const y = item.transform ? item.transform[5] : null;
-          if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
-            pageText += '\n';
-          } else if (pageText && !pageText.endsWith('\n') && !pageText.endsWith(' ')) {
-            pageText += ' ';
-          }
-          pageText += item.str;
-          if (y !== null) lastY = y;
-        }
-        full += `--- Page ${i} ---\n${pageText.trim()}\n\n`;
-      }
-      const cleaned = full.replace(/https?:\/\/\S+|www\.\S+|youtu\.be\/\S+|youtube\.com\/\S+/gi, '').replace(/[ \t]{2,}/g, ' ').trim();
-      englishText = cleaned || 'No selectable text found in this PDF (it may be a scanned image).';
-      textPanel.innerHTML = formatHighlightedText(englishText);
-      statusNote.textContent = `Loaded ${pdf.numPages} page(s). Click "Translate to Telugu" to read in Telugu medium.`;
+      statusNote.textContent = `${pdf.numPages} page(s)`;
       pdfCanvasBox.innerHTML = '';
       const renderPage = async (num) => {
         const page = await pdf.getPage(num);
-        const viewport = page.getViewport({ scale: 1.1 });
+        const viewport = page.getViewport({ scale: 1.25 });
         const canvas = document.createElement('canvas');
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
         pdfCanvasBox.appendChild(canvas);
       };
-      try {
-        const immediate = Math.min(2, pdf.numPages);
-        for (let i = 1; i <= immediate; i++) await renderPage(i);
-        (async () => {
-          for (let i = immediate + 1; i <= pdf.numPages; i++) {
-            try { await renderPage(i); } catch {}
-            await new Promise(r => setTimeout(r, 20));
-          }
-        })();
-      } catch {}
-    } catch (err) {
-      statusNote.textContent = 'Could not extract text: ' + (err && err.message ? err.message : 'Unknown error');
-      textPanel.textContent = 'Text extraction failed for this file.';
-      pdfCanvasBox.innerHTML = `<iframe src="${src}" style="width:100%;height:100%;border:0;" title="PDF Preview"></iframe>`;
-    }
-  }
-
-  async function translateChunk(chunk) {
-    try {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=te&dt=t&q=${encodeURIComponent(chunk)}`;
-      const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        const out = (data[0] || []).map(part => part[0]).join('');
-        if (out) return out;
-      }
-    } catch {}
-    try {
-      const lvUrl = `https://lingva.ml/api/v1/en/te/${encodeURIComponent(chunk)}`;
-      const lvRes = await fetch(lvUrl);
-      if (lvRes.ok) {
-        const lvData = await lvRes.json();
-        if (lvData && lvData.translation) return lvData.translation;
-      }
-    } catch {}
-    const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|te`;
-    const mmRes = await fetch(mmUrl);
-    if (!mmRes.ok) throw new Error('Translation request failed');
-    const mmData = await mmRes.json();
-    if (mmData && mmData.responseData && mmData.responseData.translatedText) {
-      return mmData.responseData.translatedText;
-    }
-    throw new Error('No translation returned');
-  }
-
-  function normalizeForTranslation(text) {
-    const rawLines = text.split('\n');
-    const merged = [];
-    const isBlockStart = t => /^(---\s*Page|QUESTION|Q\s*\d+|Correct\s*answer|Answer|Relevant\s*information|Source|Note|[A-D][\.\)\s]|[0-9]+[\.\)])/i.test(t);
-    for (const raw of rawLines) {
-      const t = raw.trim();
-      if (!t) continue;
-      if (merged.length === 0 || isBlockStart(t) || /[\?\:\.\!]$/.test(merged[merged.length - 1])) {
-        merged.push(t);
-      } else {
-        merged[merged.length - 1] += ' ' + t;
-      }
-    }
-    return merged.join('\n');
-  }
-
-  async function translateToTelugu(text) {
-    const cleanText = normalizeForTranslation(text);
-    const lines = cleanText.split('\n');
-    const chunks = [];
-    let current = '';
-    for (const line of lines) {
-      if ((current + '\n' + line).length > 800 && current) {
-        chunks.push(current);
-        current = line;
-      } else {
-        current = current ? current + '\n' + line : line;
-      }
-    }
-    if (current) chunks.push(current);
-
-    let result = '';
-    textHeading.textContent = 'PDF Matter (Telugu Medium / తెలుగు)';
-    for (let i = 0; i < chunks.length; i++) {
-      statusNote.textContent = `Translating to Telugu… (${Math.round(((i + 1) / chunks.length) * 100)}%)`;
-      result += await translateChunk(chunks[i]) + '\n';
-      textPanel.innerHTML = formatHighlightedText(result.trim());
-    }
-    return result.trim();
-  }
-
-  const escHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  function formatHighlightedText(text) {
-    return text.split('\n').map(line => {
-      const t = line.trim();
-      if (!t) return '';
-      if (/^---\s*(Page|పేజీ)\s+\d+\s*---$/i.test(t)) {
-        return `<div class="hl-page">${escHtml(t)}</div>`;
-      }
-      if (/^(Correct\s*answer|Answer|సరైన\s*సమాధానం|సమాధానం)\s*[:：\-]/i.test(t) || /(Correct\s*answer|సరైన\s*సమాధానం)\s*[:：\-]/i.test(t)) {
-        return `<div class="hl-a">${escHtml(line)}</div>`;
-      }
-      if (/^(QUESTION\s*\d*|Q\s*\d+[\.\):]|ప్రశ్న\s*\d*)/i.test(t) || t.endsWith('?')) {
-        return `<div class="hl-q">${escHtml(line)}</div>`;
-      }
-      if (/^(\d+[\.\)]|[•\-\*])\s+/.test(t)) {
-        return `<div class="hl-point">${escHtml(line)}</div>`;
-      }
-      return `<div>${escHtml(line)}</div>`;
-    }).join('');
-  }
-
-  translateBtn.addEventListener('click', async () => {
-    if (!englishText) return;
-    if (isTelugu) {
-      isTelugu = false;
-      textHeading.textContent = 'PDF Matter (English)';
-      textPanel.innerHTML = formatHighlightedText(englishText);
-      translateBtn.textContent = '🌐 Translate to Telugu (తెలుగు)';
-      statusNote.textContent = 'Showing English text.';
-      return;
-    }
-    if (teluguText) {
-      isTelugu = true;
-      textHeading.textContent = 'PDF Matter (Telugu Medium / తెలుగు)';
-      textPanel.innerHTML = formatHighlightedText(teluguText);
-      translateBtn.textContent = '🌐 Show English';
-      statusNote.textContent = 'Showing Telugu translation.';
-      return;
-    }
-    translateBtn.disabled = true;
-    try {
-      teluguText = await translateToTelugu(englishText);
-      isTelugu = true;
-      textHeading.textContent = 'PDF Matter (Telugu Medium / తెలుగు)';
-      textPanel.innerHTML = formatHighlightedText(teluguText);
-      translateBtn.textContent = '🌐 Show English';
-      statusNote.textContent = 'Translated to Telugu medium.';
+      const immediate = Math.min(2, pdf.numPages);
+      for (let i = 1; i <= immediate; i++) await renderPage(i);
+      (async () => {
+        for (let i = immediate + 1; i <= pdf.numPages; i++) {
+          try { await renderPage(i); } catch {}
+          await new Promise(r => setTimeout(r, 20));
+        }
+      })();
     } catch {
-      statusNote.textContent = 'Translation service unavailable right now. Please try again.';
+      statusNote.textContent = 'Showing PDF preview.';
+      pdfCanvasBox.innerHTML = `<iframe src="${src}" style="width:100%;height:75vh;border:0;" title="PDF Preview"></iframe>`;
     }
-    translateBtn.disabled = false;
-  });
+  }
 
   if (!fileName) {
     titleEl.textContent = 'No PDF selected';
@@ -338,7 +123,7 @@
     const src = findPdfSource();
     downloadEl.href = src;
     downloadEl.setAttribute('download', fileName);
-    extractText(src);
+    renderPdf(src);
   }
 </script>
 </body>

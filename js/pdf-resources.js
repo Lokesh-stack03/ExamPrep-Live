@@ -21,7 +21,7 @@ function renderPdfs() {
     const tag = getPrefix(p.file);
     const label = SUBJECT_LABELS[tag] || tag;
     const href = p.dataUrl ? p.dataUrl : `/pdfs/${encodeURIComponent(p.file)}`;
-    return `<div class="resource"><b>${pdfTitle(p.file)}</b><div class="pdfmeta"><span class="tag">${label} (${tag})</span>${pdfSize(p.size)}</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;"><a href="view-pdf.html?file=${encodeURIComponent(p.file)}">View PDF &amp; Translate ↗</a><a href="${href}" download="${p.file}">Download PDF ↓</a></div></div>`;
+    return `<div class="resource"><b>${pdfTitle(p.file)}</b><div class="pdfmeta"><span class="tag">${label} (${tag})</span>${pdfSize(p.size)}</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;"><a href="view-pdf.html?file=${encodeURIComponent(p.file)}">View PDF ↗</a><a href="${href}" download="${p.file}">Download PDF ↓</a></div></div>`;
   }).join('') || '<div class="empty">No PDFs available in this section yet.</div>';
 }
 
