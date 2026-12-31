@@ -174,8 +174,9 @@
         }
         full += `--- Page ${i} ---\n${pageText.trim()}\n\n`;
       }
-      englishText = full.trim() || 'No selectable text found in this PDF (it may be a scanned image).';
-      textPanel.textContent = englishText;
+      const cleaned = full.replace(/https?:\/\/\S+|www\.\S+|youtu\.be\/\S+|youtube\.com\/\S+/gi, '').replace(/[ \t]{2,}/g, ' ').trim();
+      englishText = cleaned || 'No selectable text found in this PDF (it may be a scanned image).';
+      textPanel.innerHTML = formatHighlightedText(englishText);
       statusNote.textContent = `Loaded ${pdf.numPages} page(s). Click "Translate to Telugu" to read in Telugu medium.`;
     } catch (err) {
       statusNote.textContent = 'Could not extract text from this PDF.';
