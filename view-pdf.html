@@ -114,7 +114,7 @@
   <div class="viewer-grid">
     <div>
       <h3 style="margin:0 0 8px;font-size:15px;">PDF Preview</h3>
-      <iframe id="pdfFrame" class="pdf-frame" title="PDF Preview"></iframe>
+      <div id="pdfCanvasBox" class="pdf-canvas-box">Loading PDF preview…</div>
     </div>
     <div>
       <h3 id="textHeading" style="margin:0 0 8px;font-size:15px;">PDF Matter (English)</h3>
@@ -303,7 +303,6 @@
   } else {
     titleEl.textContent = cleanTitle(fileName);
     const src = findPdfSource();
-    frameEl.src = src;
     downloadEl.href = src;
     downloadEl.setAttribute('download', fileName);
     extractText(src);
