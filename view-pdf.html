@@ -133,8 +133,19 @@
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        const pageText = content.items.map(item => item.str).join(' ');
-        full += `--- Page ${i} ---\n${pageText}\n\n`;
+        let pageText = '';
+        let lastY = null;
+        for (const item of content.items) {
+          const y = item.transform ? item.transform[5] : null;
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+            pageText += '\n';
+          } else if (pageText && !pageText.endsWith('\n') && !pageText.endsWith(' ')) {
+            pageText += ' ';
+          }
+          pageText += item.str;
+          if (y !== null) lastY = y;
+        }
+        full += `--- Page ${i} ---\n${pageText.trim()}\n\n`;
       }
       englishText = full.trim() || 'No selectable text found in this PDF (it may be a scanned image).';
       textPanel.textContent = englishText;
@@ -167,15 +178,23 @@
   }
 
   async function translateToTelugu(text) {
+    const lines = text.split('\n');
     const chunks = [];
-    const maxLen = 450;
-    for (let i = 0; i < text.length; i += maxLen) {
-      chunks.push(text.slice(i, i + maxLen));
+    let current = '';
+    for (const line of lines) {
+      if ((current + '\n' + line).length > 450 && current) {
+        chunks.push(current);
+        current = line;
+      } else {
+        current = current ? current + '\n' + line : line;
+      }
     }
+    if (current) chunks.push(current);
+
     let result = '';
     for (let i = 0; i < chunks.length; i++) {
       statusNote.textContent = `Translating to Telugu… (${Math.round(((i + 1) / chunks.length) * 100)}%)`;
-      result += await translateChunk(chunks[i]) + ' ';
+      result += await translateChunk(chunks[i]) + '\n';
     }
     return result.trim();
   }
