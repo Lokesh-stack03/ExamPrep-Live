@@ -216,7 +216,14 @@
         if (out) return out;
       }
     } catch {}
-    // Fallback to MyMemory free CORS-enabled API
+    try {
+      const lvUrl = `https://lingva.ml/api/v1/en/te/${encodeURIComponent(chunk)}`;
+      const lvRes = await fetch(lvUrl);
+      if (lvRes.ok) {
+        const lvData = await lvRes.json();
+        if (lvData && lvData.translation) return lvData.translation;
+      }
+    } catch {}
     const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|te`;
     const mmRes = await fetch(mmUrl);
     if (!mmRes.ok) throw new Error('Translation request failed');
@@ -249,7 +256,7 @@
     const chunks = [];
     let current = '';
     for (const line of lines) {
-      if ((current + '\n' + line).length > 450 && current) {
+      if ((current + '\n' + line).length > 800 && current) {
         chunks.push(current);
         current = line;
       } else {
@@ -259,9 +266,11 @@
     if (current) chunks.push(current);
 
     let result = '';
+    textHeading.textContent = 'PDF Matter (Telugu Medium / తెలుగు)';
     for (let i = 0; i < chunks.length; i++) {
       statusNote.textContent = `Translating to Telugu… (${Math.round(((i + 1) / chunks.length) * 100)}%)`;
       result += await translateChunk(chunks[i]) + '\n';
+      textPanel.innerHTML = formatHighlightedText(result.trim());
     }
     return result.trim();
   }
