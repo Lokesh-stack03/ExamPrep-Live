@@ -199,12 +199,30 @@
     return result.trim();
   }
 
+  const escHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function formatHighlightedText(text) {
+    return text.split('\n').map(line => {
+      const t = line.trim();
+      if (!t) return '';
+      if (/^---\s*(Page|పేజీ)\s+\d+\s*---$/i.test(t)) {
+        return `<div class="hl-page">${escHtml(t)}</div>`;
+      }
+      if (/^(Correct\s*answer|Answer|సరైన\s*సమాధానం|సమాధానం)\s*[:：\-]/i.test(t) || /(Correct\s*answer|సరైన\s*సమాధానం)\s*[:：\-]/i.test(t)) {
+        return `<div class="hl-a">${escHtml(line)}</div>`;
+      }
+      if (/^(QUESTION\s*\d*|Q\s*\d+[\.\):]|ప్రశ్న\s*\d*)/i.test(t) || t.endsWith('?')) {
+        return `<div class="hl-q">${escHtml(line)}</div>`;
+      }
+      return `<div>${escHtml(line)}</div>`;
+    }).join('');
+  }
+
   translateBtn.addEventListener('click', async () => {
     if (!englishText) return;
     if (isTelugu) {
       isTelugu = false;
       textHeading.textContent = 'PDF Matter (English)';
-      textPanel.textContent = englishText;
+      textPanel.innerHTML = formatHighlightedText(englishText);
       translateBtn.textContent = '🌐 Translate to Telugu (తెలుగు)';
       statusNote.textContent = 'Showing English text.';
       return;
@@ -212,7 +230,7 @@
     if (teluguText) {
       isTelugu = true;
       textHeading.textContent = 'PDF Matter (Telugu Medium / తెలుగు)';
-      textPanel.textContent = teluguText;
+      textPanel.innerHTML = formatHighlightedText(teluguText);
       translateBtn.textContent = '🌐 Show English';
       statusNote.textContent = 'Showing Telugu translation.';
       return;
@@ -222,7 +240,7 @@
       teluguText = await translateToTelugu(englishText);
       isTelugu = true;
       textHeading.textContent = 'PDF Matter (Telugu Medium / తెలుగు)';
-      textPanel.textContent = teluguText;
+      textPanel.innerHTML = formatHighlightedText(teluguText);
       translateBtn.textContent = '🌐 Show English';
       statusNote.textContent = 'Translated to Telugu medium.';
     } catch {
