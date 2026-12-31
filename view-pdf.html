@@ -201,7 +201,8 @@
       })();
     } catch (err) {
       statusNote.textContent = 'Could not extract text from this PDF.';
-      textPanel.textContent = 'Preview is shown on the left. Text extraction failed for this file.';
+      textPanel.textContent = 'Text extraction failed for this file.';
+      pdfCanvasBox.innerHTML = `<iframe src="${src}" style="width:100%;height:100%;border:0;" title="PDF Preview"></iframe>`;
     }
   }
 
