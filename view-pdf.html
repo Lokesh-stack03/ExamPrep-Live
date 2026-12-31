@@ -191,16 +191,18 @@
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
         pdfCanvasBox.appendChild(canvas);
       };
-      const immediate = Math.min(2, pdf.numPages);
-      for (let i = 1; i <= immediate; i++) await renderPage(i);
-      (async () => {
-        for (let i = immediate + 1; i <= pdf.numPages; i++) {
-          await renderPage(i);
-          await new Promise(r => setTimeout(r, 20));
-        }
-      })();
+      try {
+        const immediate = Math.min(2, pdf.numPages);
+        for (let i = 1; i <= immediate; i++) await renderPage(i);
+        (async () => {
+          for (let i = immediate + 1; i <= pdf.numPages; i++) {
+            try { await renderPage(i); } catch {}
+            await new Promise(r => setTimeout(r, 20));
+          }
+        })();
+      } catch {}
     } catch (err) {
-      statusNote.textContent = 'Could not extract text from this PDF.';
+      statusNote.textContent = 'Could not extract text: ' + (err && err.message ? err.message : 'Unknown error');
       textPanel.textContent = 'Text extraction failed for this file.';
       pdfCanvasBox.innerHTML = `<iframe src="${src}" style="width:100%;height:100%;border:0;" title="PDF Preview"></iframe>`;
     }
