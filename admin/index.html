@@ -4,21 +4,31 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Upload PDF — ExamPath</title>
-<link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
 <main class="wrap uploadpage">
-<div class="section-head"><div><h2>Upload a current affairs PDF</h2><p>Name the file with an SSC_ or RRB_ prefix, for example SSC_December_2026.pdf. Maximum 19 MB.</p></div></div>
+<div class="section-head"><div><h2>Upload Subject &amp; Current Affairs PDF</h2><p>Name the file with a subject initial (<b>CA_</b>, <b>GK_</b>, <b>GEO_</b>, <b>SCI_</b>, <b>MATH_</b>) or select the subject below—it will automatically go to that section.</p></div></div>
 <div id="message" role="status" hidden></div>
 <form id="uploadform">
-<label>Admin key<input class="topicsearch" type="password" id="key" autocomplete="off" required></label>
+<label>Secret Key<input class="topicsearch" type="password" id="key" autocomplete="off" placeholder="Enter admin secret key" required></label>
+<label>Subject Section (Initial)
+<select class="topicsearch" id="subject">
+  <option value="">Auto-detect from filename (CA_, GK_, GEO_, SCI_, MATH_)</option>
+  <option value="CA_">Current Affairs (CA_)</option>
+  <option value="GK_">Static GK (GK_)</option>
+  <option value="GEO_">Geography (GEO_)</option>
+  <option value="SCI_">Science (SCI_)</option>
+  <option value="MATH_">Maths (MATH_)</option>
+</select>
+</label>
 <label>PDF file<input class="topicsearch" type="file" id="file" accept=".pdf,application/pdf" required></label>
 <button class="primary">Upload PDF</button>
 </form>
 <h3 class="subhead">Uploaded PDFs</h3>
 <div id="uploaded"></div>
-<p class="cutoffnote">Deleting also needs the admin key. <a href="/#current-affairs">View the public page</a></p>
+<p class="cutoffnote">Deleting also needs the secret key. <a href="../#current-affairs">← Back to public page</a></p>
 </main>
-<script src="/js/admin.js"></script>
+<script src="../js/admin.js"></script>
 </body></html>
