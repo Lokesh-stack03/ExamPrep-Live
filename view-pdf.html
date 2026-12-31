@@ -181,6 +181,24 @@
       englishText = cleaned || 'No selectable text found in this PDF (it may be a scanned image).';
       textPanel.innerHTML = formatHighlightedText(englishText);
       statusNote.textContent = `Loaded ${pdf.numPages} page(s). Click "Translate to Telugu" to read in Telugu medium.`;
+      pdfCanvasBox.innerHTML = '';
+      const renderPage = async (num) => {
+        const page = await pdf.getPage(num);
+        const viewport = page.getViewport({ scale: 1.1 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        pdfCanvasBox.appendChild(canvas);
+      };
+      const immediate = Math.min(2, pdf.numPages);
+      for (let i = 1; i <= immediate; i++) await renderPage(i);
+      (async () => {
+        for (let i = immediate + 1; i <= pdf.numPages; i++) {
+          await renderPage(i);
+          await new Promise(r => setTimeout(r, 20));
+        }
+      })();
     } catch (err) {
       statusNote.textContent = 'Could not extract text from this PDF.';
       textPanel.textContent = 'Preview is shown on the left. Text extraction failed for this file.';
